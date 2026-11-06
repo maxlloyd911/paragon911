@@ -1,9 +1,8 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Check, Loader2 } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
-import { useState, type FormEvent } from 'react'
+import { type FormEvent } from 'react'
 import { LoopLines } from '@/components/fx/loop-lines'
 import { Reveal } from '@/components/fx/reveal'
 import { ScrambleText } from '@/components/fx/scramble-text'
@@ -13,56 +12,30 @@ const FIELD =
 const LABEL =
   'pointer-events-none absolute top-2.5 left-5 font-mono text-[10px] tracking-[0.2em] text-white/45 uppercase transition-colors peer-focus:text-white'
 
+const WHATSAPP_NUMBER = '27763469894'
+
 export function CustomRequest() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    projectType: '',
-    message: '',
-  })
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-  const sent = status === 'success'
-  const pending = status === 'sending'
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const message = [
+      'New project inquiry',
+      `Name: ${formData.get('name') ?? ''}`,
+      `Phone: ${formData.get('phone') || 'Not provided'}`,
+      `Company: ${formData.get('company') || 'Not provided'}`,
+      `Project type: ${formData.get('projectType') ?? ''}`,
+      '',
+      'Project details:',
+      `${formData.get('message') ?? ''}`,
+    ].join('\n')
+    const whatsappUrl = new URL(`https://wa.me/${WHATSAPP_NUMBER}`)
+    whatsappUrl.searchParams.set('text', message)
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    if (formData.message.length < 10) return
-    setStatus('sending')
-
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/9369f8142a1a3fb7087c60169587c776', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          company: formData.company,
-          projectType: formData.projectType,
-          message: formData.message,
-          _subject: `Paragon Quote - ${formData.name}`,
-          _captcha: 'false',
-          _template: 'table',
-        }),
-      })
-      let data: { success?: string | boolean }
-      try {
-        data = await response.json()
-      } catch {
-        data = { success: response.ok }
-      }
-      console.log('FormSubmit response:', data)
-      if (data.success === 'true' || response.ok) {
-        setStatus('success')
-        setFormData({ name: '', email: '', phone: '', company: '', projectType: '', message: '' })
-        return
-      }
-      throw new Error(`FormSubmit responded ${response.status}`)
-    } catch (error) {
-      console.error('[CustomRequest]', error)
-      setStatus('error')
+    const whatsappWindow = window.open(whatsappUrl.toString(), '_blank')
+    if (whatsappWindow) {
+      whatsappWindow.opener = null
+    } else {
+      window.location.assign(whatsappUrl.toString())
     }
   }
 
@@ -114,154 +87,87 @@ export function CustomRequest() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
             />
-            <AnimatePresence mode="wait">
-              {sent ? (
-                <motion.div
-                  key="sent"
-                  role="status"
-                  initial={{ opacity: 0, y: 16, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex min-h-[460px] flex-col items-center justify-center text-center"
-                >
-                  <span className="flex size-16 items-center justify-center rounded-full bg-white text-black shadow-[0_0_60px_rgba(255,255,255,0.4)]">
-                    <Check aria-hidden="true" className="size-7" strokeWidth={2.5} />
-                  </span>
-                  <p className="mt-8 text-3xl font-medium tracking-[-0.04em] text-white md:text-4xl">
-                    <ScrambleText text="Request sent - check your email inbox" duration={900} />
-                  </p>
-                  <p className="mt-3 text-white/55">Thanks for reaching out. We have your message.</p>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  method="POST"
-                  onSubmit={handleSubmit}
-                  exit={{ opacity: 0, y: -16, filter: 'blur(8px)' }}
-                  className="flex flex-col gap-4"
-                >
-                  <div className="relative">
-                    <input
-                      id="name"
-                      name="name"
-                      required
-                      autoComplete="name"
-                      placeholder="Name"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className={FIELD}
-                    />
-                    <label htmlFor="name" className={LABEL}>
-                      Name
-                    </label>
-                  </div>
-                  <div className="relative">
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="Email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className={FIELD}
-                    />
-                    <label htmlFor="email" className={LABEL}>
-                      Email
-                    </label>
-                  </div>
-                  <div className="relative">
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      placeholder="+27 ..."
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className={FIELD}
-                    />
-                    <label htmlFor="phone" className={LABEL}>
-                      Phone Number (optional)
-                    </label>
-                  </div>
-                  <div className="relative">
-                    <input
-                      id="company"
-                      name="company"
-                      autoComplete="organization"
-                      placeholder="Company"
-                      value={formData.company}
-                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      className={FIELD}
-                    />
-                    <label htmlFor="company" className={LABEL}>
-                      Company
-                    </label>
-                  </div>
-                  <div className="relative">
-                    <select
-                      id="projectType"
-                      name="projectType"
-                      required
-                      value={formData.projectType}
-                      onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                      className={FIELD}
-                    >
-                      <option value="" disabled>
-                        Project type
-                      </option>
-                      <option value="Starter">Starter</option>
-                      <option value="Growth">Growth</option>
-                      <option value="Custom">Custom</option>
-                    </select>
-                    <label htmlFor="projectType" className={LABEL}>
-                      Project type
-                    </label>
-                  </div>
-                  <div className="relative">
-                    <textarea
-                      id="message"
-                      name="message"
-                      required
-                      minLength={10}
-                      rows={8}
-                      placeholder="What do you need built?"
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className={`${FIELD} resize-none leading-relaxed`}
-                    />
-                    <label htmlFor="message" className={LABEL}>
-                      What do you need built?
-                    </label>
-                  </div>
-                  <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} />
-                  {status === 'error' && (
-                    <p role="alert" className="text-sm text-white/80">
-                      Failed - check console F12
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={pending}
-                    data-cursor-label="Send"
-                    className="group relative mt-2 inline-flex h-16 items-center justify-center gap-3 overflow-hidden rounded-full bg-white text-base font-medium tracking-tight text-black transition-colors duration-500 hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black focus-visible:outline-none disabled:opacity-70"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 translate-y-full rounded-full bg-black ring-1 ring-white ring-inset transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0"
-                    />
-                    <span className="relative">{pending ? 'Sending...' : 'Send Request'}</span>
-                    {pending ? (
-                      <Loader2 aria-hidden="true" className="relative size-4 animate-spin" />
-                    ) : (
-                      <ArrowUpRight aria-hidden="true" className="relative size-4" />
-                    )}
-                  </button>
-                </motion.form>
-              )}
-            </AnimatePresence>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="relative">
+                <input
+                  id="name"
+                  name="name"
+                  required
+                  autoComplete="name"
+                  placeholder="Name"
+                  className={FIELD}
+                />
+                <label htmlFor="name" className={LABEL}>
+                  Name
+                </label>
+              </div>
+              <div className="relative">
+                <input id="phone" name="phone" type="tel" placeholder="+27 ..." className={FIELD} />
+                <label htmlFor="phone" className={LABEL}>
+                  Phone Number (optional)
+                </label>
+              </div>
+              <div className="relative">
+                <input
+                  id="company"
+                  name="company"
+                  autoComplete="organization"
+                  placeholder="Company"
+                  className={FIELD}
+                />
+                <label htmlFor="company" className={LABEL}>
+                  Company
+                </label>
+              </div>
+              <div className="relative">
+                <select id="projectType" name="projectType" required className={FIELD}>
+                  <option value="" disabled>
+                    Project type
+                  </option>
+                  <option value="Starter">Starter</option>
+                  <option value="Growth">Growth</option>
+                  <option value="Custom">Custom</option>
+                </select>
+                <label htmlFor="projectType" className={LABEL}>
+                  Project type
+                </label>
+              </div>
+              <div className="relative">
+                <textarea
+                  id="message"
+                  name="message"
+                  required
+                  minLength={10}
+                  rows={8}
+                  placeholder="What do you need built?"
+                  className={`${FIELD} resize-none leading-relaxed`}
+                />
+                <label htmlFor="message" className={LABEL}>
+                  What do you need built?
+                </label>
+              </div>
+              <button
+                type="submit"
+                data-cursor-label="Send"
+                className="group relative mt-2 inline-flex h-16 items-center justify-center gap-3 overflow-hidden rounded-full bg-white text-base font-medium tracking-tight text-black transition-colors duration-500 hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black focus-visible:outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 translate-y-full rounded-full bg-black ring-1 ring-white ring-inset transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0"
+                />
+                <span className="relative">Send via WhatsApp</span>
+                <ArrowUpRight aria-hidden="true" className="relative size-4" />
+              </button>
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-14 items-center justify-center gap-3 rounded-full border border-white/15 bg-white/[0.035] text-sm font-medium text-white transition-colors hover:border-white/35 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+              >
+                Get in contact with me
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </a>
+            </form>
           </div>
         </Reveal>
       </div>

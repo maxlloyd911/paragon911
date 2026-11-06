@@ -4,7 +4,6 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 import { SmoothScroll } from '@/components/fx/smooth-scroll'
-import { CustomCursor } from '@/components/fx/custom-cursor'
 import { GrainOverlay } from '@/components/fx/grain-overlay'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' })
@@ -41,7 +40,6 @@ export default function RootLayout({
       <body className="antialiased">
         <SmoothScroll>{children}</SmoothScroll>
         <GrainOverlay />
-        <CustomCursor />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

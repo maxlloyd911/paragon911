@@ -77,12 +77,6 @@
   }
 }
 
-/* Hide the native cursor only when the custom cursor is mounted (fine pointers). */
-.has-custom-cursor,
-.has-custom-cursor * {
-  cursor: none !important;
-}
-
 .text-outline {
   color: transparent;
   -webkit-text-stroke: 1px oklch(1 0 0 / 0.45);

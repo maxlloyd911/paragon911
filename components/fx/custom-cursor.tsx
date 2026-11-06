@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 
 const INTERACTIVE = 'a, button, [role="button"], input, textarea, [data-cursor]'
@@ -12,28 +12,33 @@ export function CustomCursor() {
   const [pressed, setPressed] = useState(false)
   const [label, setLabel] = useState<string | null>(null)
   const visibleRef = useRef(false)
+  const enabledRef = useRef(false)
+  const hoverStateRef = useRef({ hovering: false, label: null as string | null })
+  const pressedRef = useRef(false)
 
   const x = useMotionValue(-100)
   const y = useMotionValue(-100)
-  const ringX = useSpring(x, { stiffness: 260, damping: 26, mass: 0.6 })
-  const ringY = useSpring(y, { stiffness: 260, damping: 26, mass: 0.6 })
 
   useEffect(() => {
-    const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window
-    if (window.innerWidth < 768 || touch) return
-
-    setEnabled(true)
+    if (!enabled) return
     document.documentElement.classList.add('has-custom-cursor')
+    return () => document.documentElement.classList.remove('has-custom-cursor')
+  }, [enabled])
 
+  useEffect(() => {
     let frame = 0
     let pointerX = -100
     let pointerY = -100
-    const onMove = (e: PointerEvent) => {
+    const onMove = (e: MouseEvent) => {
       pointerX = e.clientX
       pointerY = e.clientY
       if (frame) return
       frame = window.requestAnimationFrame(() => {
         frame = 0
+        if (!enabledRef.current) {
+          enabledRef.current = true
+          setEnabled(true)
+        }
         x.set(pointerX)
         y.set(pointerY)
         if (!visibleRef.current) {
@@ -44,8 +49,13 @@ export function CustomCursor() {
     }
     const onOver = (e: PointerEvent) => {
       const target = (e.target as Element | null)?.closest(INTERACTIVE)
-      setHovering(Boolean(target))
-      setLabel(target?.getAttribute('data-cursor-label') ?? null)
+      const nextHovering = Boolean(target)
+      const nextLabel = target?.getAttribute('data-cursor-label') ?? null
+      const previous = hoverStateRef.current
+      if (nextHovering === previous.hovering && nextLabel === previous.label) return
+      hoverStateRef.current = { hovering: nextHovering, label: nextLabel }
+      if (nextHovering !== previous.hovering) setHovering(nextHovering)
+      if (nextLabel !== previous.label) setLabel(nextLabel)
     }
     const onLeave = () => {
       if (frame) {
@@ -55,19 +65,27 @@ export function CustomCursor() {
       visibleRef.current = false
       setVisible(false)
     }
-    const onDown = () => setPressed(true)
-    const onUp = () => setPressed(false)
+    const onDown = () => {
+      if (pressedRef.current) return
+      pressedRef.current = true
+      setPressed(true)
+    }
+    const onUp = () => {
+      if (!pressedRef.current) return
+      pressedRef.current = false
+      setPressed(false)
+    }
 
-    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('mousemove', onMove, { passive: true })
     window.addEventListener('pointerover', onOver, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('pointerup', onUp)
 
     return () => {
-      document.documentElement.classList.remove('has-custom-cursor')
+      enabledRef.current = false
       if (frame) window.cancelAnimationFrame(frame)
-      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('mousemove', onMove)
       window.removeEventListener('pointerover', onOver)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('pointerdown', onDown)
@@ -83,7 +101,7 @@ export function CustomCursor() {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] mix-blend-difference">
       <motion.div
         className="absolute top-0 left-0 flex items-center justify-center rounded-full border border-white"
-        style={{ x: ringX, y: ringY, translateX: '-50%', translateY: '-50%' }}
+        style={{ x, y, translateX: '-50%', translateY: '-50%' }}
         animate={{
           width: ringSize,
           height: ringSize,
