@@ -9,7 +9,6 @@ export type Tier = {
   id: string
   label: string
   title: string
-  scope: string
   subtext: string
   features: string[]
   featured?: boolean
@@ -102,24 +101,23 @@ export function PricingCard({ tier }: { tier: Tier }) {
 
           <h3
             className={cn(
-              'mt-8 font-medium tracking-[-0.05em] uppercase',
-              featured ? 'text-5xl text-white md:text-6xl' : 'text-4xl text-white/90 md:text-5xl',
+              'mt-8 font-medium tracking-[-0.05em] break-words text-balance uppercase',
+              featured ? 'text-3xl text-white md:text-5xl lg:text-4xl xl:text-5xl' : 'text-3xl text-white/90 md:text-4xl xl:text-4xl',
             )}
           >
             {tier.title}
           </h3>
 
           <div className="mt-8 border-t border-white/10 pt-8">
-            <p className="text-xl font-medium tracking-[-0.03em] text-white md:text-2xl">{tier.scope}</p>
-            <p className="mt-4 text-sm leading-relaxed text-pretty text-white/55">{tier.subtext}</p>
+            <p className="text-base leading-relaxed text-pretty text-white/70">{tier.subtext}</p>
           </div>
 
           <ul className="mt-8 flex flex-col gap-3.5">
             {tier.features.map((feature) => (
-              <li key={feature} className="flex items-center gap-3 text-sm text-white/75">
+              <li key={feature} className="flex items-start gap-3 text-sm leading-relaxed text-white/75">
                 <span
                   className={cn(
-                    'flex size-5 shrink-0 items-center justify-center rounded-full',
+                    'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
                     featured ? 'bg-white text-black' : 'border border-white/20 text-white/80',
                   )}
                 >
@@ -131,24 +129,17 @@ export function PricingCard({ tier }: { tier: Tier }) {
           </ul>
 
           <a
-            href="#custom-request"
-            onClick={() => document.getElementById('custom-request')?.scrollIntoView({ behavior: 'smooth' })}
+            href={process.env.NEXT_PUBLIC_CAL_LINK || '#custom-request'}
+            target="_blank"
+            rel="noopener noreferrer"
             data-plan={tier.id}
-            className={cn(
-              'group/cta relative mt-10 inline-flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-full text-sm font-medium tracking-tight transition-colors duration-500 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black focus-visible:outline-none lg:mt-auto',
-              featured
-                ? 'bg-white text-black hover:text-white'
-                : 'border border-white/25 text-white hover:text-black',
-            )}
+            className="group/cta relative mt-10 inline-flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-white/25 text-sm font-medium tracking-tight text-white transition-colors duration-500 hover:text-black focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black focus-visible:outline-none lg:mt-auto"
           >
             <span
               aria-hidden="true"
-              className={cn(
-                'absolute inset-0 translate-y-full rounded-full transition-transform duration-500 ease-[var(--ease-expo)] group-hover/cta:translate-y-0',
-                featured ? 'bg-black' : 'bg-white',
-              )}
+              className="absolute inset-0 translate-y-full rounded-full bg-white transition-transform duration-500 ease-[var(--ease-expo)] group-hover/cta:translate-y-0"
             />
-            <span className="relative">Request a quote</span>
+            <span className="relative">Get Your Proposal</span>
             <ArrowUpRight
               aria-hidden="true"
               className="relative size-4 transition-transform duration-500 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5"

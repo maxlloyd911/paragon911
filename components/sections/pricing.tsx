@@ -4,37 +4,52 @@ import { Reveal } from '@/components/fx/reveal'
 import { ScrambleText } from '@/components/fx/scramble-text'
 import { PricingCard, type Tier } from '@/components/pricing/pricing-card'
 
+const BASE_INCLUDED =
+  'Mobile-friendly website, domain and hosting guidance, contact and quote forms, Google Business Profile basics, launch check, and handover'
+
 const TIERS: Tier[] = [
   {
-    id: 'starter',
-    label: '01 / Foundation',
-    title: 'Starter Platform',
-    scope: 'Scoped to your project',
-    subtext: 'A focused foundation for your next digital launch.',
-    features: ['Launch-ready website or web app', 'Hosting & deployment setup', 'Basic automations', 'Initial support period'],
+    id: 'exponential',
+    label: 'Plan 01',
+    title: 'Exponential Growth Plan',
+    subtext: 'A 24-month partnership that compounds every month, with a website redesign included in Month 12.',
+    features: [
+      'Complimentary website redesign in Month 12',
+      'Ongoing monthly SEO upkeep, fixes, and improvements',
+      'Monthly search ranking tracking',
+      'Continued SEO optimisation with monthly content and technical refinements',
+      'Scheduled social captions and updates synced from your site',
+      'Hosting, maintenance, and priority support for the full term',
+      'Hands-on management by a real person',
+      BASE_INCLUDED,
+    ],
     featured: true,
   },
   {
-    id: 'growth',
-    label: '02 / Systems',
-    title: 'Growth System',
-    scope: 'Scoped to your goals',
-    subtext: 'Connected tools and workflows designed around your operation.',
-    features: ['Everything in Starter', 'AI integration', 'Workflow automations', 'Infrastructure & integrations', 'Ongoing support'],
+    id: 'velocity',
+    label: 'Plan 02',
+    title: 'Velocity Growth Plan',
+    subtext: 'A 12-month momentum plan with a one-time SEO setup and optional add-ons.',
+    features: [
+      'One-time core SEO setup: keywords, on-page optimisation, Google Business Profile setup, and technical SEO',
+      'Website, hosting, and maintenance for the 12-month term',
+      'Monthly check-ins with straightforward progress updates',
+      'Optional add-ons, priced separately: social media management and continued monthly SEO',
+      BASE_INCLUDED,
+    ],
   },
   {
-    id: 'custom',
-    label: '03 / Bespoke',
-    title: 'Custom Product',
-    scope: 'Scoped to your vision',
-    subtext: 'A dedicated engineering partnership for ambitious product ideas.',
+    id: 'masterpiece',
+    label: 'Plan 03',
+    title: 'Masterpiece Blueprint Plan',
+    subtext: 'A once-off build that you own outright, with no monthly retainer.',
     features: [
-      'Fully bespoke product/platform',
-      'Custom AI features',
-      'Scalable infrastructure',
-      'Architecture & engineering partnership',
-      'Priority support',
-      'Dedicated team',
+      'Complete asset ownership on final payment',
+      'Complete website build, including design, copy structure, and launch handover',
+      'One-time SEO setup: keywords, on-page optimisation, Google Business Profile setup, and technical SEO',
+      'Launch training so you can make basic site updates yourself',
+      'Optional, not included: continuous SEO and social media management',
+      BASE_INCLUDED,
     ],
   },
 ]
